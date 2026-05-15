@@ -20,11 +20,6 @@ class StudentViewSet(viewsets.ModelViewSet):
         student = self.get_object()
 
         # TODO(actividad): Validar que exista `profile_picture` en request.FILES.
-        # TODO(actividad): Validar tipo/tamano basico del archivo antes de guardar.
-        # TODO(actividad): Usar StudentPictureSerializer para persistir la imagen.
-        # TODO(actividad): Retornar StudentSerializer(student, context={"request": request}).data
-        #                  cuando la subida sea exitosa.
-
         incoming_file = request.FILES.get('profile_picture')
         if not incoming_file:
             return Response(
@@ -41,7 +36,35 @@ class StudentViewSet(viewsets.ModelViewSet):
             },
             status=status.HTTP_501_NOT_IMPLEMENTED,
         )
+        # Atividad): Validar tipo/tamano basico del archivo antes de guardar.
+        if not incoming_file.content_type.startswith('image/'):
+            return Response(
+                {'detail': 'El archivo enviado no es una imagen válida. Debe ser JPEG o PNG.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        MAX_FILE_SIZE = 2 * 1024 * 1024  # 2 Megabytes en bytes
+        if incoming_file.size > MAX_FILE_SIZE:
+            return Response(
+                {'detail': 'La imagen excede el límite de tamaño permitido de 2 MB.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        # TODO(actividad): Usar StudentPictureSerializer para persistir la imagen.
+        serializer = StudentPictureSerializer(student, data=request.data)
+        
+        if serializer.is_valid():
+            serializer.save()
+            return Response(
+                StudentSerializer(student, context={"request": request}).data,
+                status=status.HTTP_200_OK
+            )
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            
+        
+        # TODO(actividad): Retornar StudentSerializer(student, context={"request": request}).data
+        #                  cuando la subida sea exitosa.
 
+      
 class InstructorViewSet(viewsets.ModelViewSet):
     pass
 
