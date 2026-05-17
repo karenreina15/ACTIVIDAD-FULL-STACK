@@ -104,12 +104,10 @@ export function UploadPictureModal({ student, onClose, onSuccess }) {
 
     canvas.toBlob((blob) => {
       if (!blob) return;
-
       // TODO(actividad): construir el archivo capturado y actualizar estados.
-      // const file = new File([blob], "camera-capture.jpg", { type: "image/jpeg" });
-      // setUploadFile(file);
-      // setUploadPreview(URL.createObjectURL(file));
-
+      const file = new File([blob], "camera-capture.jpg", { type: "image/jpeg" });
+      setUploadFile(file);
+      setUploadPreview(URL.createObjectURL(file));
       setUploadError("TODO: completar guardado de captura desde webcam.");
       stopCamera();
     }, "image/jpeg", 0.9);
@@ -122,11 +120,20 @@ export function UploadPictureModal({ student, onClose, onSuccess }) {
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    if (!file) return;
 
     // TODO(actividad): agregar validaciones basicas (tipo y tamano maximo).
     // Ejemplos sugeridos: image/jpeg, image/png y un limite de 2MB.
+    if (!file.type.startsWith("image/")) {
+      setUploadError("El archivo seleccionado no es una imagen válida.");
+      return;
+    }
+    const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 Megabytes en bytes
+    if (file.size > MAX_FILE_SIZE) {
+      setUploadError("La imagen excede el límite de tamaño permitido de 2 MB.");
+      return;
+    }
 
+    setUploadError("");
     setUploadFile(file);
     setUploadPreview(URL.createObjectURL(file));
   };
